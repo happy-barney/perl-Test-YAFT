@@ -5,39 +5,162 @@
 
 =head1 NAME
 
-Test::YAFT::Test::More - Test::YAFT - Test::More comparison
+Test::YAFT::Test::More - Test::YAFT for Test::More users
 
-=head1 DESCRIPTION
+=head1 IMPORT
 
-L<Test::YAFT> supports most of L<Test::More> features
+L<Test::YAFT> exports via L<Exporter::Tiny> providing all benefits such as renaming symbols.
 
-=head2 Import Parameters
+L<Test::YAFT> does not support plan specification via an import statement.
 
-L<Test::YAFT> doesn't support plan specification via import statement.
+=head1 ASSERTS
 
-L<Test::YAFT> exports via L<Exporter::Tiny>.
+=head2 can_ok
 
-=head2 Exported Functions
+Use expectation L<expect_can|Test::YAFT/expect_can>.
 
-=over
+	assume q (...)
+		=> got    => $package_or_object
+		=> expect => expect_can (qw (create retrieve update delete))
+		;
 
-=item $TODO
+=head2 cmp_ok
 
-    local $TODO = q (reason);
+Use expectation L<expect_compare|Test::YAFT/expect_compare>.
 
-Still accepted for compatibility with L<Test::More>. When C<local $TODO>
-is set, tests within that scope are marked as TODO tests.
+	assume q (...)
+		=> got    => $number
+		=> expect => expect_compare (q (>=), 0)
+		;
 
-However, L<Test::YAFT> provides a higher-level L<todo {}|Test::YAFT/todo {}>
-function that integrates with the context system and can be used both as
-a context function and as an assumption argument.
+See also:
+L<expect_number_greater_than|Test::YAFT/expect_number_greater_than>,
+L<expect_number_less_than|Test::YAFT/expect_number_less_than>
 
-When both C<local $TODO> and L<todo {}|Test::YAFT/todo {}> are present,
-L<todo {}|Test::YAFT/todo {}> takes priority.
+=head2 fail
 
-See L<Test::YAFT/todo {}> for details.
+Available; also supports an optional parameter C<diag> to show a custom diagnostic message
+instead of using the C<fail or diag> pattern.
 
-=item BAIL_OUT
+	fail q (reason);
+
+	fail q (reason)
+		=> diag => q (some diagnostic)
+		;
+
+=head2 is
+
+Superseded by an assumption expecting a literal value.
+
+	assume q (...)
+		=> got    => $value
+		=> expect => q (foo)
+		;
+
+=head2 is_deeply
+
+Superseded by an assumption expecting a complex data structure.
+
+	assume q (...)
+		=> got    => $value
+		=> expect => [
+			{ a => 1 },
+			{ b => 2 },
+		];
+
+=head2 isa_ok
+
+Use expectation L<expect_isa|Test::YAFT/expect_isa>.
+
+	assume q (...)
+		=> got    => $got
+		=> expect => expect_isa (Expected::Class::)
+		;
+
+See also:
+L<expect_blessed|Test::YAFT/expect_blessed>,
+L<expect_blessed_to|Test::YAFT/expect_blessed_to>,
+L<expect_instance_of|Test::YAFT/expect_instance_of>
+
+=head2 isnt
+
+Superseded by an assumption expecting the complemented expectation
+L<expect_value/Test::Diag/expect_value>.
+
+Available also for data structures (aka C<isnt_deeply>).
+
+	assume q (...)
+		=> got    => $got
+		=> expect => ! expect_value ($expect)
+		;
+
+=head2 like
+
+Superseded by an assumption with the expectation L<expect_like|Test::YAFT/expect_like>.
+
+	assume q (...)
+		=> got    => $got
+		=> expect => expect_like (qr (...))
+		;
+
+=head2 new_ok
+
+Not available; use pattern like:
+
+	my $instance;
+	assume q (can create instance)
+		=> got    { $instance = $class->new (...) }
+		=> expect { expect_instance_of ($class) }
+		;
+
+=head2 ok
+
+Available with the L<Test::YAFT> calling interface; see L<ok|Test::YAFT/ok>.
+
+	ok q (...)
+		=> got { ... }
+		;
+
+=head2 pass
+
+Available with the same name, interface, and behaviour.
+
+=head2 require_ok
+
+Not available; use pattern like:
+
+	assume q (can create instance)
+		=> got    { eval "require $package" // die $@ }
+		=> expect { expect_true }
+		;
+
+=head2 subtest
+
+Available with the same name and interface; in addition, each C<subtest> creates
+new L<sub-context|Test::YAFT/Context>.
+
+=head2 unlike
+
+Superseded by an assumption with the complement to the expectation
+L<expect_like|Test::YAFT/expect_like>.
+
+	assume q (...)
+		=> got    => $got
+		=> expect => ! expect_like (qr (...))
+		;
+
+=head2 use_ok
+
+Not available; use pattern like:
+
+	assume q (can create instance)
+		=> got    { eval "use $package" // die $@ }
+		=> expect { expect_true }
+		;
+
+=head1 UTILITY FUNCTIONS
+
+=head2 BAIL_OUT
 
     BAIL_OUT q (reason);
     bail_out q (reason);
@@ -48,41 +171,39 @@ See:
 L<BAIL_OUT|Test::YAFT/BAIL_OUT ($)>,
 L<bail_out|Test::YAFT/bail_out ($)>.
 
-=item can_ok
-
-Not supported
-
-=item cmp_ok
-
-Implemented as an expectation C<expect_compare>.
-
-=item diag
+=head2 diag
 
 Fully supported.
 
 See:
 L<diag|Test::YAFT/diag>.
 
-=item done_testing
+=head2 done_testing
 
 Fully supported with additional options.
 
 See:
 L<done_testing|Test::YAFT/done_testing>.
 
-=item eq_array
+=head2 eq_array
 
-Replaced with C<it>
+Superseded by L<eq_deeply|Test::YAFT/eq_deeply>.
 
-=item eq_hash
+	eq_deeply \ @got, \ @expect;
 
-Replaced with C<it>
+=head2 eq_hash
 
-=item eq_set
+Superseded by L<eq_deeply|Test::YAFT/eq_deeply>.
 
-Replaced with C<it>
+	eq_deeply \ %got, \ %expect;
 
-=item explain
+=head2 eq_set
+
+Superseded by L<eq_deeply|Test::YAFT/eq_deeply> and the expectation L<expect_bag|Test::YAFT/expect_bag>.
+
+	eq_deeply \ @got, expect_bag @expect;
+
+=head2 explain
 
 Fully supported.
 
@@ -91,23 +212,25 @@ L<expect|Test::YAFT/expect>.
 
 =item fail
 
-Extended with C<diag> option
+=head2 plan
 
-=item is
+Available with the same name, behaviour, and supporting L<Test::More> interface.
 
-Replaced with C<it>
+See: L<plan|Test::YAFT/plan>
 
-=item is_deeply
+=head2 skip
 
-Replaced with C<it>
+Available with the same name, behaviour, and supporting L<Test::More> interface.
 
-=item isa_ok
+See: L<skip|Test::YAFT/skip>
 
-Replaced with L<Test::Deep> based comparators C<expect_isa>, C<expect_obj_isa>
+=head2 todo_skip
 
-=item isnt
+Available with the same name, behaviour, and supporting L<Test::More> interface.
 
 Implemented via expectation C<expect_complement>
+
+See: L<todo_skip|Test::YAFT/todo_skip>
 
 =item like
 
@@ -173,7 +296,7 @@ Not supported
 
 Branislav Zahradník <barney.cpan@gmail.com>
 
-=head1 COPYRIGHT AND LICENCE
+=head1 COPYRIGHT AND LICENSE
 
 This file is part of L<Test::YAFT> distribution.
 

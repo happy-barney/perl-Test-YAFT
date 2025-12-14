@@ -87,6 +87,7 @@ my @files = (
     't/expect-data-contract.t',
     't/expect-does.t',
     't/expect-ends-with.t',
+    't/expect-exists.t',
     't/expect-instance-of.t',
     't/expect-like.t',
     't/expect-number-greater-than.t',

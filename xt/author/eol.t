@@ -61,6 +61,7 @@ my @files = (
     't/assumption/nok.t',
     't/assumption/ok.t',
     't/assumption/pass.t',
+    't/assumptions-todo.t',
     't/core/cmp-details.t',
     't/core/cmp-overload.t',
     't/core/cmp.t',

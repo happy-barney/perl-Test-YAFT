@@ -26,6 +26,7 @@ package Test::YAFT {
 	use Test::YAFT::Argument::Got;
 	use Test::YAFT::Argument::Skip_Reason;
 	use Test::YAFT::Argument::Skip_When;
+	use Test::YAFT::Argument::Throws;
 	use Test::YAFT::Argument::Todo;
 	use Test::YAFT::Attributes;
 	use Test::YAFT::Cmp;
@@ -225,6 +226,16 @@ package Test::YAFT {
 		};
 	}
 
+	sub _build_todo {
+		my ($args) = @_;
+
+		return $args->{todo}->resolve
+			if $args->{todo}->$Safe::Isa::_isa (Test::YAFT::Argument::Todo::)
+			;
+
+		return $args->{todo};
+	}
+
 	sub _create_expectation_class {
 		my (%methods) = @_;
 
@@ -338,6 +349,15 @@ package Test::YAFT {
 		my $guard = Sub::Override::->new (
 			q (Data::Dumper::Dumper) => \ &Test::YAFT::Dumper::Dumper,
 		);
+
+		my ($caller) = caller;
+
+		no strict q (refs);
+		local ${qq (${caller}::TODO)} = exists $args{todo}
+			? _build_todo (\ %args)
+			: ${qq (${caller}::TODO)}
+			;
+		use strict q (refs);
 
 		my ($ok, $stack, $got, $expect);
 

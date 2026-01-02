@@ -149,6 +149,7 @@ my @files = (
     't/foundation/test-yaft-cmp.t',
     't/not-imoirtant.t',
     't/test-helper.pl',
+    't/test-yaft-cmp.t',
     't/util/act.t',
     't/util/arrange.t',
     't/util/arranged.t',

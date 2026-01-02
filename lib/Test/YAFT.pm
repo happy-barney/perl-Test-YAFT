@@ -52,6 +52,7 @@ package Test::YAFT {
 	sub BAIL_OUT ($);
 	sub bail_out ($);
 	sub done_testing (;$$);
+	sub eq_deeply ($$);
 	sub expect (&);
 	sub expect_blessed ($);
 	sub expect_blessed_ref ();
@@ -98,7 +99,7 @@ package Test::YAFT {
 	sub diag                            :Util(\&Test::More::diag);
 	sub declare_expectation             :Foundation;
 	sub done_testing (;$$)              :Util;
-	sub eq_deeply                       :Foundation(\&Test::Deep::eq_deeply);
+	sub eq_deeply ($$)                  :Foundation(\&Test::Deep::eq_deeply);
 	sub expect (&)                      :Util(Test::YAFT::Argument::Expect::);
 	sub expect_all                      :Expectation(\&Test::Deep::all);
 	sub expect_any                      :Expectation(\&Test::Deep::any);

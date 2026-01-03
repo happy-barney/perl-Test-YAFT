@@ -67,6 +67,7 @@ package Test::YAFT {
 	sub skip_when (&);
 	sub throws (&);
 	sub todo (&);
+	sub todo_skip ($$);
 
 	sub act (&;@)                       :Util;
 	sub arrange (&;@)                   :Util(Test::YAFT::Argument::Arrange::);
@@ -162,7 +163,7 @@ package Test::YAFT {
 	sub there                           :Assumption(\&_test_yaft_assumption);
 	sub throws (&)                      :Util(Test::YAFT::Argument::Throws::);
 	sub todo (&)                        :Util(Test::YAFT::Argument::Todo::);
-	sub todo_skip                       :Util(\&Test::More::todo_skip);
+	sub todo_skip ($$)                  :Util;
 
 	my $SINGLETON_ACT = q (Test::YAFT::act);
 
@@ -436,7 +437,56 @@ package Test::YAFT {
 		return undef;
 	}
 
-	sub declare_expectation {
+	sub done_testing (;$$) {
+		shift
+			if @_ > 1
+			;
+
+		goto &Test::More::done_testing;
+	}
+
+	sub due_message (&) {
+		my ($message_code) = @_;
+
+		return Test::YAFT::Due::->new (
+			when    => sub { 1 },
+			message => $message_code->(),
+		);
+	}
+
+	sub due_when (&) {
+		my ($when_code) = @_;
+
+		return Test::YAFT::Due::->new (
+			when    => $when_code,
+			message => q (),
+		);
+	}
+
+	sub due_reason (&) {
+		my ($reason_code) = @_;
+		my %reasons = $reason_code->();
+
+		for my $name (keys %reasons) {
+			Context::Singleton::proclaim (qq (Reason/$name) => $reasons{$name});
+		}
+
+		return values %reasons if wantarray;
+		return (values %reasons)[0];
+	}
+
+	sub due_to (&) {
+		my ($name_code) = @_;
+		my $name = $name_code->();
+
+		return Context::Singleton::deduce (qq (Reason/$name))
+			if Context::Singleton::try_deduce (qq (Reason/$name))
+			;
+
+		die qq (Due reason '$name' not found);
+	}
+
+	sub expectation {
 		my ($name, %config) = @_;
 
 		$config{yaft_dump_builder} //= sub { $name };
@@ -540,45 +590,12 @@ package Test::YAFT {
 		&frame ($code);
 	}
 
-	sub due_message (&) {
-		my ($message_code) = @_;
+	sub todo_skip ($$) {
+		my ($how_many, $reason) = @_;
 
-		return Test::YAFT::Due::->new (
-			when    => sub { 1 },
-			message => $message_code->(),
-		);
-	}
+		@_ = ($reason, $how_many);
 
-	sub due_when (&) {
-		my ($when_code) = @_;
-
-		return Test::YAFT::Due::->new (
-			when    => $when_code,
-			message => q (),
-		);
-	}
-
-	sub due_reason (&) {
-		my ($reason_code) = @_;
-		my %reasons = $reason_code->();
-
-		for my $name (keys %reasons) {
-			Context::Singleton::proclaim (qq (Reason/$name) => $reasons{$name});
-		}
-
-		return values %reasons if wantarray;
-		return (values %reasons)[0];
-	}
-
-	sub due_to (&) {
-		my ($name_code) = @_;
-		my $name = $name_code->();
-
-		return Context::Singleton::deduce (qq (Reason/$name))
-			if Context::Singleton::try_deduce (qq (Reason/$name))
-			;
-
-		die qq (Due reason '$name' not found);
+		goto \& Test::More::todo_skip;
 	}
 
 	1;

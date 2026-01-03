@@ -62,6 +62,7 @@ package Test::YAFT {
 	sub override (&);
 	sub pass ($);
 	sub plan ($;$);
+	sub skip ($$);
 	sub skip_reason (&);
 	sub skip_when (&);
 	sub throws (&);
@@ -151,7 +152,7 @@ package Test::YAFT {
 	sub override (&)                    :Util(Test::YAFT::Argument::Override::);
 	sub pass ($)                        :Assumption(\&Test::More::pass);
 	sub plan ($;$)                      :Util;
-	sub skip                            :Util(\&Test::More::skip);
+	sub skip ($$)                       :Util;
 	sub skip_reason (&)                 :Util(Test::YAFT::Argument::Skip_Reason::);
 	sub skip_when (&)                   :Util(Test::YAFT::Argument::Skip_When::);
 	sub subtest                         :Util;
@@ -509,6 +510,14 @@ package Test::YAFT {
 			;
 
 		goto \& Test::More::plan;
+	}
+
+	sub skip ($$) {
+		my ($how_many, $reason) = @_;
+
+		@_ = ($reason, $how_many);
+
+		goto \& Test::More::skip;
 	}
 
 	sub subtest {

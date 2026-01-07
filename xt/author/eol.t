@@ -66,6 +66,7 @@ my @files = (
     't/expect-blessed-ref.t',
     't/expect-blessed-to.t',
     't/expect-can.t',
+    't/expect-instance-of.t',
     't/expectation/expect-all.t',
     't/expectation/expect-any.t',
     't/expectation/expect-array-each.t',

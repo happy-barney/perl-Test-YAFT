@@ -70,6 +70,7 @@ my @files = (
     't/expect-does.t',
     't/expect-instance-of.t',
     't/expect-number-greater-than.t',
+    't/expect-number-less-than.t',
     't/expect-number.t',
     't/expectation/expect-all.t',
     't/expectation/expect-any.t',

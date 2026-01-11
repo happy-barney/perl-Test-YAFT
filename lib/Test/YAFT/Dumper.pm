@@ -231,6 +231,10 @@ package Test::YAFT::Dumper {
 			return _dump_class => $class_dumper_map{$class}
 				if exists $class_dumper_map{$class}
 				;
+
+			return _dump_type_tiny => ()
+				if $value->$Safe::Isa::_isa (q (Type::Tiny))
+				;
 		}
 
 		return _dump_value => ();
@@ -286,6 +290,12 @@ package Test::YAFT::Dumper {
 			builder => $builder,
 			args    => [ $args->($self, $value) ],
 		});
+	}
+
+	sub _dump_type_tiny {
+		my ($self, $value, $name) = @_;
+
+		return $value->display_name;
 	}
 
 	sub _dump_value {

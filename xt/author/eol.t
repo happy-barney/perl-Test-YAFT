@@ -138,6 +138,7 @@ my @files = (
     't/foundation/test-deep-cmp.t',
     't/foundation/test-frame.t',
     't/foundation/test-yaft-cmp.t',
+    't/not-imoirtant.t',
     't/test-helper.pl',
     't/util/act.t',
     't/util/arrange.t',

@@ -72,6 +72,7 @@ my @files = (
     't/expect-number-greater-than.t',
     't/expect-number-less-than.t',
     't/expect-number.t',
+    't/expect-string.t',
     't/expectation/expect-all.t',
     't/expectation/expect-any.t',
     't/expectation/expect-array-each.t',

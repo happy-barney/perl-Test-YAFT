@@ -72,6 +72,7 @@ my @files = (
     't/expect-does.t',
     't/expect-ends-with.t',
     't/expect-instance-of.t',
+    't/expect-like.t',
     't/expect-number-greater-than.t',
     't/expect-number-less-than.t',
     't/expect-number.t',

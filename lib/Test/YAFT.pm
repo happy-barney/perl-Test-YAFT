@@ -72,6 +72,7 @@ package Test::YAFT {
 	sub expect_string ($);
 	sub got (&;@);
 	sub had_no_warnings (;$);
+	sub ignore ();
 	sub override (&);
 	sub pass ($);
 	sub plan ($;$);
@@ -167,7 +168,7 @@ package Test::YAFT {
 	sub due_when (&)                    :Util;
 	sub got (&;@)                       :Util(Test::YAFT::Argument::Got::);
 	sub had_no_warnings (;$)            :Assumption(\&Test::Warnings::had_no_warnings);
-	sub ignore                          :Expectation(\&Test::Deep::ignore);
+	sub ignore ()                       :Expectation(\&Test::Deep::ignore);
 	sub it                              :Assumption(\&_test_yaft_assumption);
 	sub nok                             :Assumption;
 	sub note                            :Util(\&Test::More::note);

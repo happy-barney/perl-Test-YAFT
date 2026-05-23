@@ -38,6 +38,7 @@ my %module_build_args = (
     "Syntax::Construct" => 0,
     "Test::Deep" => 0,
     "Test::Deep::Cmp" => 0,
+    "Test::Deep::Code" => 0,
     "Test::Differences" => 0,
     "Test::More" => "v0.970.0",
     "Test::Warnings" => "v0.38.0",
@@ -59,7 +60,8 @@ my %module_build_args = (
     "Test::Tester" => "1.302107",
     "Type::Tiny" => 0,
     "Types::Common::Numeric" => 0,
-    "feature" => 0
+    "feature" => 0,
+    "require::relative" => 0
   }
 );
 
@@ -75,7 +77,8 @@ my %fallback_build_requires = (
   "Test::Tester" => "1.302107",
   "Type::Tiny" => 0,
   "Types::Common::Numeric" => 0,
-  "feature" => 0
+  "feature" => 0,
+  "require::relative" => 0
 );
 
 

@@ -16,6 +16,7 @@ requires "Sub::Util" => "0";
 requires "Syntax::Construct" => "0";
 requires "Test::Deep" => "0";
 requires "Test::Deep::Cmp" => "0";
+requires "Test::Deep::Code" => "0";
 requires "Test::Differences" => "0";
 requires "Test::More" => "v0.970.0";
 requires "Test::Warnings" => "v0.38.0";
@@ -42,6 +43,7 @@ on 'test' => sub {
   requires "Type::Tiny" => "0";
   requires "Types::Common::Numeric" => "0";
   requires "feature" => "0";
+  requires "require::relative" => "0";
 };
 
 on 'configure' => sub {

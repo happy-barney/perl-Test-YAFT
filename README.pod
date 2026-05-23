@@ -614,9 +614,20 @@ will fail with diagnostic message showing availability of expected methods
 where C<[x]> means implemented, C<[-]> means declared but not defined,
 and C<[ ]> means neither declared nor defined.
 
-=head2 expect_code
+=head2 expect_code {}
 
-Re-exported from L<Test::Deep/code>.
+Evaluates that C<$got> matches the behaviour described in the code block.
+C<$got> value is available inside the block as C<$_> as well as C<$_[0]>.
+
+In addition to the success truth value, the code block can optionally return a diagnostic message as the second value.
+
+	expect_code {
+		# truth value - is it odd?
+		$_ % 2 == 1,
+
+		# optional diagnostic message
+		q (Expect even number),
+	}
 
 =head2 expect_compare
 
@@ -1493,6 +1504,22 @@ suitable as the C<expect> or C<throws> value in any assumption.
 
 All parameters except C<prototype> are forwarded to L</test_deep_cmp>.
 
+=head3 Return value
+
+Returns the expectation name, allowing direct use in C<@EXPORT> or
+C<@EXPORT_OK> initialization:
+
+	package My::Expectation::Library;
+
+	our @EXPORT = (
+		expectation (expect_uuid
+			=> ...
+		),
+		expectation (expect_magic
+			=> ...
+		)
+	);
+
 =head3 Compile-time visibility
 
 L</expectation> is invoked at runtime, so if you want to use the
@@ -1571,13 +1598,15 @@ as L</NO_ARGUMENTS>, so no explicit C<prototype> is needed.
 
 =back
 
-=head2 test_deep_cmp
+=head2 test_yaft_cmp
 
-Creates an anonymous L<Test::YAFT> comparator class. Returns the
-created class name.
+Creates an anonymous L<Test::YAFT> expectation class.
+Returns the created class name.
+
+	use Test::YAFT qw (:foundation);
 
 	sub expect_foo {
-		state $class = test_deep_cmp (
+		state $class = test_yaft_cmp (
 			isa       => ...,
 			descend   => ...,
 			renderGot => ...,

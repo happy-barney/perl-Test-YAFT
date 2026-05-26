@@ -62,6 +62,7 @@ my @files = (
     't/examples/test-type-tiny-constraint/constraint-test.t',
     't/examples/test-type-tiny-constraint/test-helper.pl',
     't/expect-blessed-ref.t',
+    't/expect-blessed-to.t',
     't/expectation/expect-all.t',
     't/expectation/expect-any.t',
     't/expectation/expect-array-each.t',

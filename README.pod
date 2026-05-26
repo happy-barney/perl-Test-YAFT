@@ -537,12 +537,66 @@ not a subclass.
 Provided as part of the mapping of L<Test::Deep> expectations.
 
 See also:
+L<expect_blessed_ref|/expect_blessed_ref ()>,
 L<expect_obj_isa|/expect_obj_isa>
 L<Test::Deep::blessed|/Test::Deep#blessed>
+
+=head2 expect_blessed_ref ()
+
+	it q (should be a blessed object)
+		=> got    => $got
+		=> expect => expect_blessed_ref
+		;
+
+Evaluates that C<$got> is a blessed reference (an object).
+
+See also:
+L<expect_blessed|/expect_blessed ($)>,
+L<expect_ref_type|/expect_ref_type>,
+L<expect_obj_isa|/expect_obj_isa>
 
 =head2 expect_bool
 
 Re-exported from L<Test::Deep/bool>.
+
+=head2 expect_can
+
+	assume q (object should support required methods)
+		=> got    => $object
+		=> expect => expect_can (qw (save delete validate))
+		;
+
+	assume q (class should support required methods)
+		=> got    => Connection::
+		=> expect => expect_can (q (connect))
+		;
+
+Verifies that C<$got> can respond to every specified method.
+
+C<$got> is interpreted as either a class name or an object instance.
+
+Methods must be provided and implemented. For:
+
+    package Foo {
+        sub abstract;
+        sub implemented { ... }
+    }
+
+test:
+
+    it q (...)
+        => got    => Foo::
+        => expect => expect_can (qw (missing implemented abstract))
+        ;
+
+will fail with diagnostic message showing availability of expected methods
+
+    [-] abstract
+    [x] implemented
+    [ ] missing
+
+where C<[x]> means implemented, C<[-]> means declared but not defined,
+and C<[ ]> means neither declared nor defined.
 
 =head2 expect_code
 
@@ -1398,6 +1452,108 @@ Re-exported from L<Test::Deep/deep_diag>.
 	}
 
 Re-exported from L<Test::Deep/eq_deeply>.
+
+=head2 expectation
+
+	use Test::YAFT qw (expectation);
+
+	BEGIN {
+		expectation expect_uuid
+			=> isa       => Test::YAFT::EXPECTATION_CLASS_WITH_NO_ARGUMENTS
+			=> descend   => sub {
+				my ($self, $got) = @_;
+				$got =~ m (^ [0-9a-f]{8} (?:- [0-9a-f]{4}){3} - [0-9a-f]{12} $)ix;
+			}
+			=> renderExp => sub { q (UUID) }
+			;
+	}
+
+Creates a custom expectation function and installs it in the caller's
+namespace. The function name is the first argument; the fat comma C<=E<gt>>
+auto-quotes a bare word, so no string delimiters are needed.
+
+The installed function, when called, returns a new comparator instance
+suitable as the C<expect> or C<throws> value in any assumption.
+
+All parameters except C<prototype> are forwarded to L</test_deep_cmp>.
+
+=head3 Compile-time visibility
+
+L</expectation> is invoked at runtime, so if you want to use the
+installed function without parentheses in the same file where it is
+defined, wrap the call in a C<BEGIN> block:
+
+	BEGIN {
+		expectation expect_uuid => ...;
+	}
+
+	it q (should have a valid id)
+		=> got    => $record->id
+		=> expect => expect_uuid      # bare word, no parens needed
+		;
+
+=head3 prototype parameter
+
+	expectation expect_uuid
+		=> prototype => Test::YAFT::NO_ARGUMENTS
+		=> ...
+		;
+
+Perl prototype to set on the installed function. When omitted, the
+prototype is derived from the base class C<YAFT_PROTOTYPE> constant.
+When neither is defined, no prototype is set.
+
+Predefined prototype values: L</Prototype constants>.
+
+=head3 Prototype constants
+
+Standard prototype strings for the C<prototype> parameter, and for
+defining C<YAFT_PROTOTYPE> in persistent comparator classes:
+
+	package My::Cmp {
+		use constant YAFT_PROTOTYPE => Test::YAFT::NO_ARGUMENTS;
+		...
+	}
+
+=over
+
+=item CODE_ARGUMENT
+
+Prototype C<(&)>: the expectation accepts a code reference, which may
+be passed as a bare block at the call site.
+
+=item NO_ARGUMENTS
+
+Prototype C<()>: the expectation takes no arguments.
+
+=item NO_PROTOTYPE
+
+Disables prototype on the installed function even when the base class
+defines C<YAFT_PROTOTYPE>.
+
+=item SINGLE_ARGUMENT
+
+Prototype C<($)>: the expectation accepts one scalar argument.
+
+=item TWO_ARGUMENTS
+
+Prototype C<($$)>: the expectation accepts two scalar arguments.
+
+=back
+
+=head3 Expectation class constants
+
+Predefined class names for use with the C<isa> parameter.
+
+=over
+
+=item EXPECTATION_CLASS_WITH_NO_ARGUMENTS
+
+Class L<Test::YAFT::Cmp::No_Arguments>. Use as C<isa> when the
+expectation takes no arguments. The class defines C<YAFT_PROTOTYPE>
+as L</NO_ARGUMENTS>, so no explicit C<prototype> is needed.
+
+=back
 
 =head2 test_deep_cmp
 

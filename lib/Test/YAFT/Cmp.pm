@@ -59,17 +59,6 @@ package Test::YAFT::Cmp {
 		$_[0]->{val};
 	}
 
-	sub complementary {
-		my ($self, @values) = @_;
-
-		my $class = ref ($self) || $self;
-
-		my $instance = $class->new (@values);
-		$instance->{_complement} = $self->is_complement ? 0 : 1;
-
-		return $instance;
-	}
-
 	sub descend {
 		my ($self, $got) = @_;
 
@@ -97,7 +86,7 @@ package Test::YAFT::Cmp {
 	sub is_complement {
 		my ($self) = @_;
 
-		return $self->{_complement};
+		return $self->Test::YAFT::Expect::Complement::is_complement;
 	}
 
 	sub renderGot {

@@ -10,12 +10,12 @@ package Test::YAFT::Expect {
 	require Scalar::Util;
 	require Test::Deep;
 
-	require Test::YAFT::Cmp::Complement;
+	require Test::YAFT::Expect::Complement;
 
 	sub _create_complement {
 		my ($self) = @_;
 
-		return Test::YAFT::Cmp::Complement::->new ($self);
+		return Test::YAFT::Expect::Complement::->new ($self);
 	}
 
 	sub _yaft_complement :lvalue {

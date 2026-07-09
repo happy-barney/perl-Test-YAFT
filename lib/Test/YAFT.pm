@@ -129,6 +129,10 @@ package Test::YAFT {
 	sub expect_value                    :Expectation(Test::YAFT::Cmp);
 	sub explain                         :Util(\&Test::More::explain);
 	sub fail                            :Assumption;
+	sub due_message (&)                 :Util;
+	sub due_reason                      :Util;
+	sub due_to (&)                      :Util;
+	sub due_when (&)                    :Util;
 	sub got (&;@)                       :Util(Test::YAFT::Argument::Got::);
 	sub had_no_warnings (;$)            :Assumption(\&Test::Warnings::had_no_warnings);
 	sub ignore                          :Expectation(\&Test::Deep::ignore);
@@ -517,6 +521,47 @@ package Test::YAFT {
 		local $Test::Builder::Level = $Test::Builder::Level + 4;
 
 		&frame ($code);
+	}
+
+	sub due_message (&) {
+		my ($message_code) = @_;
+
+		return Test::YAFT::Due::->new (
+			when    => sub { 1 },
+			message => $message_code->(),
+		);
+	}
+
+	sub due_when (&) {
+		my ($when_code) = @_;
+
+		return Test::YAFT::Due::->new (
+			when    => $when_code,
+			message => q (),
+		);
+	}
+
+	sub due_reason (&) {
+		my ($reason_code) = @_;
+		my %reasons = $reason_code->();
+
+		for my $name (keys %reasons) {
+			Context::Singleton::proclaim (qq (Reason/$name) => $reasons{$name});
+		}
+
+		return values %reasons if wantarray;
+		return (values %reasons)[0];
+	}
+
+	sub due_to (&) {
+		my ($name_code) = @_;
+		my $name = $name_code->();
+
+		return Context::Singleton::deduce (qq (Reason/$name))
+			if Context::Singleton::try_deduce (qq (Reason/$name))
+			;
+
+		die qq (Due reason '$name' not found);
 	}
 
 	1;

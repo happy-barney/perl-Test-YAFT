@@ -145,7 +145,11 @@ Not supported
 
 =item skip
 
-Reexported
+L<Test::YAFT> provides higher-level L<skip_reason {}|Test::YAFT/skip_reason {}>
+and L<skip_when {}|Test::YAFT/skip_when {}> functions that integrate with the
+context system.
+
+See L<Test::YAFT/skip_reason {}> and L<Test::YAFT/skip_when {}> for details.
 
 =item subtest
 

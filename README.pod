@@ -347,6 +347,44 @@ Multiple L<<C<override {}>|/override {}>> blocks are evaluated in declaration or
 L<<C<override {}>|/override {}>> blocks are evaluated before
 L<<C<arrange {}>|/arrange {}>> blocks.
 
+=item skip_message
+
+	assume q (...)
+		=> skip_message { q (reason) }
+		=> skip_when    { $condition }
+		=> got          => ...
+		=> expect       => ...
+		;
+
+Sets the skip message for this specific assumption. When the skip condition
+(set by L</skip_when {}>) evaluates to true, the test is skipped with this message.
+
+When specified without L</skip_when {}>, the condition defaults to true (test
+is always skipped).
+
+See also
+L</skip_when {}>.
+
+=item skip_when
+
+	assume q (...)
+		=> skip_message { q (reason) }
+		=> skip_when    { $condition }
+		=> got          => ...
+		=> expect       => ...
+		;
+
+Sets the skip condition for this specific assumption. The block is evaluated
+and when it returns true, the test is skipped (if a skip message is provided).
+
+When the condition is true but no skip message is provided, the test dies with an error.
+
+When specified, it overrides any contextual skip condition set by L</skip_when {}>
+in the parent context.
+
+See also
+L</skip_message {}>.
+
 =item todo
 
 	assume q (...)
@@ -1078,6 +1116,123 @@ L<Test2::V0::plan|Test2::Tools::Basic/plan>.
 =head2 skip
 
 Re-exported from L<Test::More/skip>.
+
+=head2 skip_reason {}
+
+	skip_reason { q (reason) };
+
+	assume q (will be skipped if condition is true)
+		=> skip_when { $condition }
+		=> got       { ... }
+		=> expect    => ...
+		;
+
+	assume q (will be skipped with specific reason)
+		=> skip_reason { q (specific reason) }
+		=> skip_when    { $condition }
+		=> got          { ... }
+		=> expect       => ...
+		;
+
+Sets the skip reason in the current context. Like L</arrange {}> and L</todo {}>,
+it can be used either as a context function or as an assumption argument.
+
+When used as a context function (in void context), the skip reason applies to
+all assumptions following the call within that context:
+
+	skip_reason { q (not yet implemented) };
+	skip_when { 1 };
+
+	assume q (will be skipped)
+		=> got    => 1
+		=> expect => 2
+		;
+
+When used as an assumption argument, it applies only to that specific assumption:
+
+	skip_when { $^O eq q (MSWin32) };
+
+	assume q (uses contextual skip reason)
+		=> skip_reason { q (Unix only) }
+		=> got          => ...
+		=> expect       => ...
+		;
+
+When only L</skip_reason {}> is specified without L</skip_when {}>, the
+condition defaults to true (test is always skipped).
+
+When L</skip_when {}> evaluates to true but no skip reason is provided,
+the test dies with an error requiring a skip reason.
+
+See also:
+L</skip_when {}>,
+L<Test::More/skip>.
+
+=head2 skip_when {}
+
+	skip_when { $condition };
+
+	assume q (will be skipped when condition is true)
+		=> skip_reason { q (reason) }
+		=> got          { ... }
+		=> expect       => ...
+		;
+
+	assume q (will be skipped with specific condition)
+		=> skip_reason { q (reason) }
+		=> skip_when    { $specific_condition }
+		=> got          { ... }
+		=> expect       => ...
+		;
+
+Sets the skip condition in the current context. Like L</arrange {}> and L</todo {}>,
+it can be used either as a context function or as an assumption argument.
+
+When used as a context function (in void context), the skip condition applies to
+all assumptions following the call within that context:
+
+	assume q (regular test)
+		=> got    => 1
+		=> expect => 1
+		;
+
+	skip_when { $^O eq q (MSWin32) };
+
+	assume q (will be skipped on Windows)
+		=> skip_reason { q (Unix only) }
+		=> got          => ...
+		=> expect       => ...
+		;
+
+When used as an assumption argument, it applies only to that specific assumption,
+overriding any contextual skip condition:
+
+	skip_reason { q (not supported) };
+	skip_when { 1 };
+
+	assume q (uses contextual condition)
+		=> got    => ...
+		=> expect => ...
+		;
+
+	assume q (uses specific condition)
+		=> skip_when { $different_condition }
+		=> got       { ... }
+		=> expect    => ...
+		;
+
+The block is evaluated and its return value is used as the skip condition.
+When the condition is true and a skip reason is provided, the test is skipped.
+
+When the condition is true but no skip reason is provided via L</skip_reason {}>,
+the test dies with an error.
+
+When only L</skip_reason {}> is specified without L</skip_when {}>, the
+condition defaults to true.
+
+See also:
+L</skip_reason {}>,
+L<Test::More/skip>.
 
 =head2 subtest
 

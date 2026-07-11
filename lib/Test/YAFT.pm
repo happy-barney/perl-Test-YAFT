@@ -24,6 +24,8 @@ package Test::YAFT {
 	use Test::YAFT::Argument;
 	use Test::YAFT::Argument::Arrange;
 	use Test::YAFT::Argument::Got;
+	use Test::YAFT::Argument::Skip_Reason;
+	use Test::YAFT::Argument::Skip_When;
 	use Test::YAFT::Argument::Todo;
 	use Test::YAFT::Attributes;
 	use Test::YAFT::Cmp;
@@ -55,6 +57,8 @@ package Test::YAFT {
 	sub override (&);
 	sub pass ($);
 	sub plan ($;$);
+	sub skip_reason (&);
+	sub skip_when (&);
 	sub throws (&);
 	sub todo (&);
 
@@ -136,6 +140,8 @@ package Test::YAFT {
 	sub pass ($)                        :Assumption(\&Test::More::pass);
 	sub plan ($;$)                      :Util;
 	sub skip                            :Util(\&Test::More::skip);
+	sub skip_reason (&)                 :Util(Test::YAFT::Argument::Skip_Reason::);
+	sub skip_when (&)                   :Util(Test::YAFT::Argument::Skip_When::);
 	sub subtest                         :Util;
 	sub test_deep_cmp                   :Foundation(\&_create_expectation_class);
 	sub test_yaft_cmp                   :Foundation(\&_create_expectation_class);
@@ -235,6 +241,8 @@ package Test::YAFT {
 		_resolve_argument $args->{override};
 		_resolve_argument $args->{arrange};
 		_resolve_argument $args->{todo};
+		_resolve_argument $args->{skip_reason};
+		_resolve_argument $args->{skip_when};
 	}
 
 	sub _run_act {
@@ -289,6 +297,7 @@ package Test::YAFT {
 		);
 
 		my ($ok, $stack, $got, $expect);
+
 		test_frame {
 			_resolve_assumption_arguments \ %args;
 
@@ -302,6 +311,18 @@ package Test::YAFT {
 				;
 
 			use strict q (refs);
+
+			if (Test::YAFT::Argument::Skip_When::->evaluate) {
+				my $skip_reason = Test::YAFT::Argument::Skip_Reason::->reason // q ();
+				$skip_reason = $skip_reason
+					? qq ($skip_reason - $title)
+					: $title
+					;
+
+				local $Test::Builder::Level = $Test::Builder::Level - 1;
+				Test::More::->builder->skip ($skip_reason, $title);
+				return 1;
+			}
 
 			my $result = _build_got (\ %args);
 

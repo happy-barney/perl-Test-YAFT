@@ -23,7 +23,19 @@ L<Test::YAFT> exports via L<Exporter::Tiny>.
 
 =item $TODO
 
-Not supported
+    local $TODO = q (reason);
+
+Still accepted for compatibility with L<Test::More>. When C<local $TODO>
+is set, tests within that scope are marked as TODO tests.
+
+However, L<Test::YAFT> provides a higher-level L<todo {}|Test::YAFT/todo {}>
+function that integrates with the context system and can be used both as
+a context function and as an assumption argument.
+
+When both C<local $TODO> and L<todo {}|Test::YAFT/todo {}> are present,
+L<todo {}|Test::YAFT/todo {}> takes priority.
+
+See L<Test::YAFT/todo {}> for details.
 
 =item BAIL_OUT
 
@@ -138,10 +150,6 @@ Reexported
 =item subtest
 
 Reimplemented, every C<subtest> creates new L<Context::Singleton> frame
-
-=item todo
-
-Reexported
 
 =item todo_skip
 

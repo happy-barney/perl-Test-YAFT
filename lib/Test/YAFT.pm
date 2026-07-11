@@ -24,6 +24,7 @@ package Test::YAFT {
 	use Test::YAFT::Argument;
 	use Test::YAFT::Argument::Arrange;
 	use Test::YAFT::Argument::Got;
+	use Test::YAFT::Argument::Todo;
 	use Test::YAFT::Attributes;
 	use Test::YAFT::Cmp;
 	use Test::YAFT::Cmp::Complement;
@@ -55,6 +56,7 @@ package Test::YAFT {
 	sub pass ($);
 	sub plan ($;$);
 	sub throws (&);
+	sub todo (&);
 
 	sub act (&;@)                       :Util;
 	sub arrange (&;@)                   :Util(Test::YAFT::Argument::Arrange::);
@@ -140,6 +142,7 @@ package Test::YAFT {
 	sub test_frame (&)                  :Foundation;
 	sub there                           :Assumption(\&_test_yaft_assumption);
 	sub throws (&)                      :Util(Test::YAFT::Argument::Throws::);
+	sub todo (&)                        :Util(Test::YAFT::Argument::Todo::);
 	sub todo_skip                       :Util(\&Test::More::todo_skip);
 
 	my $SINGLETON_ACT = q (Test::YAFT::act);
@@ -231,6 +234,7 @@ package Test::YAFT {
 
 		_resolve_argument $args->{override};
 		_resolve_argument $args->{arrange};
+		_resolve_argument $args->{todo};
 	}
 
 	sub _run_act {
@@ -288,6 +292,17 @@ package Test::YAFT {
 		test_frame {
 			_resolve_assumption_arguments \ %args;
 
+			my ($caller_package) = _effective_caller;
+
+			no strict q (refs);
+
+			my $todo = local ${qq (${caller_package}::TODO) } =
+				Test::YAFT::Argument::Todo::->reason
+				// ${qq (${caller_package}::TODO) }
+				;
+
+			use strict q (refs);
+
 			my $result = _build_got (\ %args);
 
 			my $expected_to_live = ! exists $args{throws};
@@ -320,7 +335,11 @@ package Test::YAFT {
 				return $ok;
 			}
 
-			Test::Differences::eq_or_diff $got, $expect, $title;
+			# Deliberately print even when "TODO"
+			Test::Differences::eq_or_diff $got, $expect, $title
+				unless $ok
+				;
+
 			Test::More::diag (Test::Deep::deep_diag ($stack))
 				if ref $got
 				|| ref $expect
@@ -415,12 +434,12 @@ package Test::YAFT {
 	}
 
 	sub fail {
-		my ($title, %args) = @_;
+		my ($title, @args) = @_;
 
 		test_frame {
 			_test_yaft_assumption $title,
 				diag => q (),
-				%args,
+				@args,
 				got => 0,
 				expect => expect_true,
 				;

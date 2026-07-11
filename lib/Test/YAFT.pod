@@ -348,6 +348,20 @@ Multiple L<<C<override {}>|/override {}>> blocks are evaluated in declaration or
 L<<C<override {}>|/override {}>> blocks are evaluated before
 L<<C<arrange {}>|/arrange {}>> blocks.
 
+=item todo
+
+	assume q (...)
+		=> todo { q (specific reason) }
+		=> got    => ...
+		=> expect => ...
+		;
+
+Sets the TODO reason for this specific assumption, marking it as a TODO test.
+When specified, it overrides any contextual TODO reason set by L</todo {}> in
+the parent context.
+
+See also L</todo {}>.
+
 =item throws
 
 Expected exception. When specified along with computed C<got> value, an additional
@@ -1118,6 +1132,65 @@ L</arrange {}>,
 L</expect {}>,
 L</got {}>
 L</override {}>.
+
+=head2 todo {}
+
+	todo { q (reason) };
+
+	assume q (will be marked as TODO)
+		=> got    { ... }
+		=> expect => ...
+		;
+
+	assume q (will also be marked as TODO)
+		=> todo   { q (specific reason) }
+		=> got    { ... }
+		=> expect => ...
+		;
+
+Sets the TODO reason in the current context, marking the rest of the
+context as TODO. Like L</arrange {}>, it can be used either as a context
+function or as an assumption argument.
+
+When used as a context function (in void context), all assumptions
+following the C<todo {}> call within that context become TODO tests:
+
+	assume q (regular test)
+		=> got    => 1
+		=> expect => 1
+		;
+
+	todo { q (not implemented yet) };
+
+	assume q (will be marked as TODO)
+		=> got    => 1
+		=> expect => 2
+		;
+
+When used as an assumption argument, it applies only to that specific
+assumption, overriding any contextual TODO reason:
+
+	todo { q (contextual reason) };
+
+	assume q (uses contextual reason)
+		=> got    => 1
+		=> expect => 2
+		;
+
+	assume q (uses specific reason)
+		=> todo   { q (specific reason) }
+		=> got    => 1
+		=> expect => 2
+		;
+
+For compatibility, C<local $TODO> is still recognized. When both
+C<todo {}> and C<$TODO> are present, C<todo {}> takes priority.
+
+See also:
+L</arrange {}>,
+L</assume>,
+L<Test::More/$TODO>,
+L<Test::YAFT::Test::More/$TODO>.
 
 =head2 todo_skip
 

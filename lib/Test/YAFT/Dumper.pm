@@ -451,5 +451,10 @@ package Test::YAFT::Dumper {
 		return $value->{val};
 	}
 
+	__PACKAGE__->register_class_dumper (q (Test::Deep::Blessed) => (
+		builder => q (expect_blessed),
+		args    => \& test_yaft_single_argument
+	));
+
 	1;
 };

@@ -13,6 +13,7 @@ package Test::YAFT {
 	use Scalar::Util qw ();
 	use Sub::Install qw ();
 	use Sub::Override qw ();
+	use Sub::Util qw ();
 
 	use Test::Deep qw ();
 	use Test::Differences qw ();
@@ -64,6 +65,7 @@ package Test::YAFT {
 	sub cmp_details                     :Foundation(\&Test::Deep::cmp_details);
 	sub deep_diag                       :Foundation(\&Test::Deep::deep_diag);
 	sub diag                            :Util(\&Test::More::diag);
+	sub declare_expectation             :Foundation;
 	sub done_testing (;$$)              :Util;
 	sub eq_deeply                       :Foundation(\&Test::Deep::eq_deeply);
 	sub expect (&)                      :Util(Test::YAFT::Argument::Expect::);
@@ -175,7 +177,7 @@ package Test::YAFT {
 		my (%methods) = @_;
 
 		state $serial = 0;
-		my $prefix = q (Test::Deep::Cmp::__ANON__::);
+		my $prefix = q (Test::YAFT::Expect::__ANON__::);
 
 		my $class = $prefix . ++$serial;
 		my $isa = delete $methods{isa} // q (Test::YAFT::Cmp);
@@ -184,6 +186,8 @@ package Test::YAFT {
 			my $prototype = delete $methods{prototype};
 			$methods{YAFT_PROTOTYPE} = sub () { $prototype };
 		}
+
+		$methods{class} = sub { $class };
 
 		{
 			my @isa = Ref::Util::is_arrayref ($isa) ? @$isa : ($isa);
@@ -371,6 +375,29 @@ package Test::YAFT {
 			;
 
 		return undef;
+	}
+
+	sub declare_expectation {
+		my ($name, %config) = @_;
+
+		$config{yaft_dump_builder} //= sub { $name };
+
+		my $caller    = caller;
+		my $class     = test_deep_cmp (%config);
+		my $code      = sub { $class->new (@_) };
+		my $prototype = ($class->can (q (YAFT_PROTOTYPE)) // sub {})->();
+
+		$code = Sub::Util::set_prototype ($prototype => $code)
+			if defined $prototype
+			;
+
+		Sub::Install::install_sub ({
+			as   => $name,
+			into => $caller,
+            code => $code,
+		});
+
+		return $name;
 	}
 
 	sub done_testing (;$$) {

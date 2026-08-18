@@ -22,5 +22,14 @@ expect_obj_isa (
 END_OF_EXPECTED
 	;
 
+assume_yaft_dump q (dumps expectation `Test::Deep::obj_isa`)
+	=> got { Test::Deep::obj_isa (q (Foo)) }
+	=> expect => <<'END_OF_EXPECTED'
+expect_obj_isa (
+  'Foo',
+)
+END_OF_EXPECTED
+	;
+
 had_no_warnings;
 done_testing;

@@ -22,5 +22,14 @@ expect_array_each (
 END_OF_EXPECTED
 	;
 
+assume_yaft_dump q (dumps expectation `Test::Deep::array_each`)
+	=> got { Test::Deep::array_each (1) }
+	=> expect => <<'END_OF_EXPECTED'
+expect_array_each (
+  1,
+)
+END_OF_EXPECTED
+	;
+
 had_no_warnings;
 done_testing;

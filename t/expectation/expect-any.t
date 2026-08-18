@@ -23,5 +23,15 @@ expect_any (
 END_OF_EXPECTED
 	;
 
+assume_yaft_dump q (dumps expectation `Test::Deep::any`)
+	=> got { Test::Deep::any (1, 2) }
+	=> expect => <<'END_OF_EXPECTED'
+expect_any (
+  1,
+  2,
+)
+END_OF_EXPECTED
+	;
+
 had_no_warnings;
 done_testing;

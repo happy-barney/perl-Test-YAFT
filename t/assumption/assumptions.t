@@ -109,18 +109,15 @@ check_assumptions q (when failing with 'Test::Deep' expectation it should append
 	=> actual_ok   => 0
 	=> name        => q (when failing with Test::Deep::Cmp)
 	=> diag        => <<'EXPECTED_DIAG'
-+----+------+----+------------------------+
-| Elt|Got   | Elt|Expected                |
-+----+------+----+------------------------+
-*   0|[     *   0|bless( {                *
-*   1|  1,  *   1|  IgnoreDupes => 0,     *
-*   2|  2,  *   2|  SubSup => '',         *
-*   3|  3   *   3|  val => [              *
-*   4|]     *   4|    1,                  *
-|    |      *   5|    2                   *
-|    |      *   6|  ]                     *
-|    |      *   7|}, 'Test::Deep::Set' )  *
-+----+------+----+------------------------+
++----+------+----+--------------+
+| Elt|Got   | Elt|Expected      |
++----+------+----+--------------+
+*   0|[     *   0|expect_bag (  *
+|   1|  1,  |   1|  1,          |
+|   2|  2,  |   2|  2,          |
+*   3|  3   *   3|)             *
+*   4|]     *    |              |
++----+------+----+--------------+
 Comparing $data as a Bag
 Extra: '3'
 EXPECTED_DIAG

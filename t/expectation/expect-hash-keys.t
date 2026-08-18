@@ -24,5 +24,16 @@ expect_hash_keys (
 END_OF_EXPECTED
 	;
 
+assume_yaft_dump q (dumps expectation `Test::Deep::hashkeys`)
+	=> got { Test::Deep::hashkeys (q(xxx), q (foo), q (bar)) }
+	=> expect => <<'END_OF_EXPECTED'
+expect_hash_keys (
+  'bar',
+  'foo',
+  'xxx',
+)
+END_OF_EXPECTED
+	;
+
 had_no_warnings;
 done_testing;

@@ -22,5 +22,14 @@ expect_blessed (
 END_OF_EXPECTED
 	;
 
+assume_yaft_dump q (dumps expectation `Test::Deel::blessed`)
+	=> got { Test::Deep::blessed (q (Foo)) }
+	=> expect => <<'END_OF_EXPECTED'
+expect_blessed (
+  'Foo',
+)
+END_OF_EXPECTED
+	;
+
 had_no_warnings;
 done_testing;

@@ -26,5 +26,18 @@ expect_array (
 END_OF_EXPECTED
 	;
 
+assume_yaft_dump q (dumps expectation `Test::Deep::array`)
+	=> got { Test::Deep::array ([1, 2, 3]) }
+	=> expect => <<'END_OF_EXPECTED'
+expect_array (
+  [
+    1,
+    2,
+    3
+  ],
+)
+END_OF_EXPECTED
+	;
+
 had_no_warnings;
 done_testing;

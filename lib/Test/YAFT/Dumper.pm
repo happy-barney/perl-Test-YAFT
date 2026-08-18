@@ -9,12 +9,184 @@ package Test::YAFT::Dumper {
 
 	use Ref::Util;
 	use Scalar::Util;
+	use Test::Deep;
+	use Test::Deep::Hash;
 
 	use mro;
 
 	my %builder_map;
 	my %ref_map;
 	my %class_dumper_map;
+
+	__PACKAGE__->register_class_dumper (Test::Deep::All:: => (
+		builder => q (expect_all),
+		args    => \& test_yaft_list_arguments,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::Any:: => (
+		builder => q (expect_any),
+		args    => \& test_yaft_list_arguments,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::Array:: => (
+		builder => q (expect_array),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::ArrayEach:: => (
+		builder => q (expect_array_each),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::ArrayElementsOnly:: => (
+		builder => q (expect_array_elements_only),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::ArrayLength:: => (
+		builder => q (expect_array_length),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::ArrayLengthOnly:: => (
+		builder => q (expect_array_length_only),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::Blessed:: => (
+		builder => q (expect_blessed),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::Boolean:: => (
+		builder => q (expect_bool),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::Class:: => (
+		builder => \& _test_deep_class_builder,
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::Hash:: => (
+		builder => q (expect_hash),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::HashEach:: => (
+		builder => q (expect_hash_each),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::HashKeys:: => (
+		builder => q (expect_hash_keys),
+		args    => \& _test_deep_hash_keys_arguments,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::HashKeysOnly:: => (
+		builder => q (expect_hash_keys_only),
+		args    => \& _test_deep_hash_keys_arguments,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::Ignore:: => (
+		builder => q (ignore),
+		args    => \& test_yaft_no_arguments,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::Isa:: => (
+		builder => q (expect_isa),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::ListMethods:: => (
+		builder => q (expect_listmethods),
+		args    => \& _test_deep_methods_arguments,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::Methods:: => (
+		builder => q (expect_methods),
+		args    => \& _test_deep_methods_arguments,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::None:: => (
+		builder => q (expect_none),
+		args    => \& test_yaft_list_arguments,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::Number:: => (
+		builder => q (expect_num),
+		args    => \& _test_deep_number_arguments,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::Obj:: => (
+		builder => q (expect_obj_isa),
+		args    => \& test_yaft_single_argument
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::RefType:: => (
+		builder => q (expect_ref_type),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::Regexp:: => (
+		builder => q (expect_re),
+		args    => \& _test_deep_regexp_arguments,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::RegexpMatches:: => (
+		builder => q (expect_regexp_matches),
+		args    => \& _test_deep_regexp_matches_arguments,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::RegexpOnly:: => (
+		builder => q (expect_regexp_only),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::RegexpRef:: => (
+		builder => q (expect_regexpref),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::RegexpRefOnly:: => (
+		builder => q (expect_regexpref_only),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::ScalarRef:: => (
+		builder => q (expect_scalarref),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::ScalarRefOnly:: => (
+		builder => q (expect_scalarref_only),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::Set:: => (
+		builder => \& _test_deep_set_builder,
+		args    => \& test_yaft_list_arguments,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::Shallow:: => (
+		builder => q (expect_shallow),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::String:: => (
+		builder => q (expect_str),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::SubHash:: => (
+		builder => q (expect_subhash),
+		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::SuperHash:: => (
+		builder => q (expect_superhash),
+		args    => \& test_yaft_single_argument,
+	));
 
 	sub new {
 		my ($class, @args) = @_;
@@ -130,6 +302,89 @@ package Test::YAFT::Dumper {
 		my ($self) = @_;
 
 		return $self->{xpad} x $self->{level};
+	}
+
+	sub _test_deep_hash_keys_arguments {
+		my ($dumper, $value) = @_;
+
+		return sort keys %{ $value->{val} };
+	}
+
+	sub _test_deep_methods_arguments {
+		my ($dumper, $value) = @_;
+
+		return map {
+			my ($name, $arguments) = @$_;
+
+			+( @$name == 1 ? @$name : $name, $arguments)
+		} @{ $value->{methods} };
+	}
+
+	sub _test_deep_number_arguments {
+		my ($dumper, $value) = @_;
+
+		return grep { defined } $value->{val}, $value->{tolerance};
+	}
+
+	sub _test_deep_regexp_arguments {
+		my ($dumper, $value) = @_;
+
+		my @arguments = ($value->{val});
+
+		push @arguments, (_test_deep_regexp_matches_arguments ($dumper, $value->{matches}{val}))[0]
+			if $value->{matches}
+			;
+
+		push @arguments, $value->{flags}
+			if $value->{flags}
+			;
+
+		return @arguments;
+	}
+
+	sub _test_deep_regexp_matches_arguments {
+		my ($dumper, $value) = @_;
+
+		return (
+			$value->{val}->$Safe::Isa::_isa (Test::Deep::Array::)
+				? $value->{val}{val}
+				: $value->{val}
+				,
+			$value->{regex},
+		);
+	}
+
+	sub _test_deep_class_builder {
+		my ($value, $args) = @_;
+
+		my $builder = $value->{snobby}
+			? q (expect_use_class)
+			: q (expect_no_class)
+			;
+
+		return +($builder, $args);
+	}
+
+	sub _test_deep_set_builder {
+		my ($value, $args) = @_;
+
+		return +(expect_none_of => $args)
+			if $value->{SubSup} eq q (none)
+			;
+
+		my $expectation = q (expect_);
+
+		$expectation .= $value->{SubSup};
+		$expectation .= q (er)
+			if $value->{SubSup} eq q (sup)
+			;
+
+		$expectation .= $value->{IgnoreDupes}
+			? q (set)
+			: q (bag)
+			;
+
+		return +($expectation => $args);
 	}
 
 	sub Dumper {

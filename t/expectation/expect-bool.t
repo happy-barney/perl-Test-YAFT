@@ -22,5 +22,14 @@ expect_bool (
 END_OF_EXPECTED
 	;
 
+assume_yaft_dump q (dumps expectation `Test::Deep::bool`)
+	=> got { Test::Deep::bool (1) }
+	=> expect => <<'END_OF_EXPECTED'
+expect_bool (
+  1,
+)
+END_OF_EXPECTED
+	;
+
 had_no_warnings;
 done_testing;

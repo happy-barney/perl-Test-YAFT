@@ -22,5 +22,14 @@ expect_ref_type (
 END_OF_EXPECTED
 	;
 
+assume_yaft_dump q (dumps expectation `Test::Deep::ref_type`)
+	=> got { Test::Deep::reftype (q (HASH)) }
+	=> expect => <<'END_OF_EXPECTED'
+expect_ref_type (
+  'HASH',
+)
+END_OF_EXPECTED
+	;
+
 had_no_warnings;
 done_testing;

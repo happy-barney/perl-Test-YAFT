@@ -23,5 +23,15 @@ expect_none (
 END_OF_EXPECTED
 	;
 
+assume_yaft_dump q (dumps expectation `Test::Deep::none`)
+	=> got { Test::Deep::none (1, 2) }
+	=> expect => <<'END_OF_EXPECTED'
+expect_none (
+  1,
+  2,
+)
+END_OF_EXPECTED
+	;
+
 had_no_warnings;
 done_testing;

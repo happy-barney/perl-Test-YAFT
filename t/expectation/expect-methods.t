@@ -23,5 +23,15 @@ expect_methods (
 END_OF_EXPECTED
 	;
 
+assume_yaft_dump q (dumps expectation `Test::Deep::methods`)
+	=> got { Test::Deep::methods (name => q (John)) }
+	=> expect => <<'END_OF_EXPECTED'
+expect_methods (
+  'name',
+  'John',
+)
+END_OF_EXPECTED
+	;
+
 had_no_warnings;
 done_testing;

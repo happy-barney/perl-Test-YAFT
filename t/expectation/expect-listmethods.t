@@ -25,5 +25,17 @@ expect_listmethods (
 END_OF_EXPECTED
 	;
 
+assume_yaft_dump q (dumps expectation `Test::Deep::listmethods`)
+	=> got { Test::Deep::listmethods (name => [ q (John) ]) }
+	=> expect => <<'END_OF_EXPECTED'
+expect_listmethods (
+  'name',
+  [
+    'John'
+  ],
+)
+END_OF_EXPECTED
+	;
+
 had_no_warnings;
 done_testing;

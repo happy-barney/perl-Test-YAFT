@@ -22,5 +22,14 @@ expect_array_length (
 END_OF_EXPECTED
 	;
 
+assume_yaft_dump q (dumps expectation `Test::Deep::arraylength`)
+	=> got { Test::Deep::arraylength (3) }
+	=> expect => <<'END_OF_EXPECTED'
+expect_array_length (
+  3,
+)
+END_OF_EXPECTED
+	;
+
 had_no_warnings;
 done_testing;

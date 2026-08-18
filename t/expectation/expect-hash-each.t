@@ -22,5 +22,14 @@ expect_hash_each (
 END_OF_EXPECTED
 	;
 
+assume_yaft_dump q (dumps expectation `Test::Deep::hash_each`)
+	=> got { Test::Deep::hash_each (1) }
+	=> expect => <<'END_OF_EXPECTED'
+expect_hash_each (
+  1,
+)
+END_OF_EXPECTED
+	;
+
 had_no_warnings;
 done_testing;

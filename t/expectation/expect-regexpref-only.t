@@ -22,5 +22,14 @@ expect_regexpref_only (
 END_OF_EXPECTED
 	;
 
+assume_yaft_dump q (dumps expectation `Test::Deep::regexprefonly`)
+	=> got { Test::Deep::regexprefonly (qr (foo)) }
+	=> expect => <<'END_OF_EXPECTED'
+expect_regexpref_only (
+  qr/foo/u,
+)
+END_OF_EXPECTED
+	;
+
 had_no_warnings;
 done_testing;

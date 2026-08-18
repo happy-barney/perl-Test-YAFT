@@ -63,6 +63,11 @@ package Test::YAFT::Dumper {
 		args    => \& test_yaft_single_argument,
 	));
 
+	__PACKAGE__->register_class_dumper (Test::Deep::Code:: => (
+		builder => q (expect_code),
+		args    => \& test_yaft_single_argument
+	));
+
 	__PACKAGE__->register_class_dumper (Test::Deep::Class:: => (
 		builder => \& _test_deep_class_builder,
 		args    => \& test_yaft_single_argument,
@@ -186,6 +191,16 @@ package Test::YAFT::Dumper {
 	__PACKAGE__->register_class_dumper (Test::Deep::SuperHash:: => (
 		builder => q (expect_superhash),
 		args    => \& test_yaft_single_argument,
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::Shallow:: => (
+		builder => q (expect_shallow),
+		args    => \& test_yaft_single_argument
+	));
+
+	__PACKAGE__->register_class_dumper (Test::Deep::String:: => (
+		builder => q (expect_str),
+		args    => \& test_yaft_single_argument
 	));
 
 	sub new {

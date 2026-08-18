@@ -39,7 +39,7 @@ package Test::YAFT::Cmp::Complement {
 		return q (Different value than: ) . $self->_val->renderExp;
 	}
 
-	sub __dump_yaft {
+	sub yaft_dump {
 		my ($self, $dumper, $name) = @_;
 
 		return $dumper->_dump ($self->_val, $name)

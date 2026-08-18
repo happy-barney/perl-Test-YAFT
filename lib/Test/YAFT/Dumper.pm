@@ -34,7 +34,7 @@ package Test::YAFT::Dumper {
 		}
 
 		return $value->$_ ($self, $name)
-			if local $_ = $value->$Safe::Isa::_can (q (__dump_yaft))
+			if local $_ = $value->$Safe::Isa::_can (q (yaft_dump))
 			;
 
 		my $result = $self->next::method ($value, $name);

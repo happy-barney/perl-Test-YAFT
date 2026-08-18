@@ -39,6 +39,7 @@ my @files = (
     't/assumption/pass.t',
     't/core/cmp-details.t',
     't/core/cmp-overload.t',
+    't/core/dumper.t',
     't/core/internals-build-got.t',
     't/core/test-yaft-act-context.t',
     't/core/test-yaft-act.t',

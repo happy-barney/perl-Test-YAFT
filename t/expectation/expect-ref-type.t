@@ -5,14 +5,16 @@ use warnings;
 
 use Test::Load::Helper;
 
+testing_expectation { &expect_ref_type };
+
 assume_test_yaft_exports expect_ref_type
 	=> by_default => 1
 	=> on_demand  => 1
 	=> by_tag     => [qw [all default expectations]]
 	;
 
-assume_yaft_dump q (Dumper should produce expect_ref_type (q (HASH)))
-	=> got { expect_ref_type (q (HASH)) }
+assume_yaft_dump q (dumps expectation `expect_ref_type`)
+	=> got { expectation (q (HASH)) }
 	=> expect => <<'END_OF_EXPECTED'
 expect_ref_type (
   'HASH',

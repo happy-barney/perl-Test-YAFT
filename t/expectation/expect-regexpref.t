@@ -5,13 +5,15 @@ use warnings;
 
 use Test::Load::Helper;
 
+testing_expectation { &expect_regexpref };
+
 assume_test_yaft_exports expect_regexpref
 	=> by_default => 1
 	=> on_demand  => 1
 	=> by_tag     => [qw [all default expectations]]
 	;
 
-assume_yaft_dump q (Dumper should produce expect_regexpref (qr (foo)))
+assume_yaft_dump q (dumps expectation `expect_regexpref`)
 	=> got { expect_regexpref (qr (foo)u) }
 	=> expect => <<"END_OF_EXPECTED"
 expect_regexpref (

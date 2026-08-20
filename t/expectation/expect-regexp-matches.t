@@ -5,16 +5,22 @@ use warnings;
 
 use Test::Load::Helper;
 
+testing_expectation { &expect_regexp_matches };
+
 assume_test_yaft_exports expect_regexp_matches
 	=> by_default => 1
 	=> on_demand  => 1
 	=> by_tag     => [qw [all default expectations]]
 	;
 
-assume_yaft_dump q (Dumper should produce expect_regexp_matches (qr (foo)))
-	=> got { expect_regexp_matches (qr (foo)) }
+assume_yaft_dump q (dumps expectation `expect_regexp_matches`)
+	=> got { expectation ([1, 2], qr (foo)) }
 	=> expect => <<'END_OF_EXPECTED'
 expect_regexp_matches (
+  [
+    1,
+    2
+  ],
   qr/foo/u,
 )
 END_OF_EXPECTED

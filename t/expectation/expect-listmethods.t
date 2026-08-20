@@ -5,19 +5,21 @@ use warnings;
 
 use Test::Load::Helper;
 
+testing_expectation { &expect_listmethods };
+
 assume_test_yaft_exports expect_listmethods
 	=> by_default => 1
 	=> on_demand  => 1
 	=> by_tag     => [qw [all default expectations]]
 	;
 
-assume_yaft_dump q (Dumper should produce expect_listmethods ([q (foo), 42]))
-	=> got { expect_listmethods ([q (foo), 42]) }
+assume_yaft_dump q (dumps expectation `expect_listmethods`)
+	=> got { expectation (name => [ q (John) ]) }
 	=> expect => <<'END_OF_EXPECTED'
 expect_listmethods (
+  'name',
   [
-    'foo',
-    42
+    'John'
   ],
 )
 END_OF_EXPECTED

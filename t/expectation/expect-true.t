@@ -5,6 +5,8 @@ use warnings;
 
 use Test::Load::Helper;
 
+testing_expectation { &expect_true };
+
 assume_test_yaft_exports expect_true
 	=> by_default => 1
 	=> on_demand  => 1
@@ -12,7 +14,7 @@ assume_test_yaft_exports expect_true
 	;
 
 assume_yaft_dump q (Dumper should produce expect_true)
-	=> got { expect_true }
+	=> got { expectation }
 	=> expect => <<'END_OF_EXPECTED'
 expect_true ()
 END_OF_EXPECTED
@@ -27,7 +29,7 @@ check_test q (successful validation with true value)
 	=> assumption {
 		it q (should pass with 1)
 			=> got    => 1
-			=> expect => expect_true
+			=> expect => expectation
 			;
 	}
 	=> ok          => 1
@@ -39,7 +41,7 @@ check_test q (failed validation with false value)
 	=> assumption {
 		it q (should fail with 0)
 			=> got    => 0
-			=> expect => expect_true
+			=> expect => expectation
 			;
 	}
 	=> ok          => 0
@@ -51,7 +53,7 @@ check_test q (failed validation with undef)
 	=> assumption {
 		it q (should fail with undef)
 			=> got    { undef }
-			=> expect => expect_true
+			=> expect => expectation
 			;
 	}
 	=> ok          => 0
@@ -63,7 +65,7 @@ check_test q (failed validation with object overloaded to false)
 	=> assumption {
 		it q (should fail with object overloaded to false)
 			=> got    { Testing::Bool_Overload::->new }
-			=> expect => expect_true
+			=> expect => expectation
 			;
 	}
 	=> ok          => 0

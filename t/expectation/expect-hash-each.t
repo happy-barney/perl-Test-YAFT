@@ -5,14 +5,16 @@ use warnings;
 
 use Test::Load::Helper;
 
+testing_expectation { &expect_hash_each };
+
 assume_test_yaft_exports expect_hash_each
 	=> by_default => 1
 	=> on_demand  => 1
 	=> by_tag     => [qw [all default expectations]]
 	;
 
-assume_yaft_dump q (Dumper should produce expect_hash_each (1))
-	=> got { expect_hash_each (1) }
+assume_yaft_dump q (dumps expectation `expect_hash_each`)
+	=> got { expectation (1) }
 	=> expect => <<'END_OF_EXPECTED'
 expect_hash_each (
   1,

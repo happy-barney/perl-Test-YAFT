@@ -5,14 +5,16 @@ use warnings;
 
 use Test::Load::Helper;
 
+testing_expectation { &expect_subhash_of };
+
 assume_test_yaft_exports expect_subhash_of
 	=> by_default => 1
 	=> on_demand  => 1
 	=> by_tag     => [qw [all default expectations]]
 	;
 
-assume_yaft_dump q (Dumper should produce expect_subhash_of (foo => 1))
-	=> got { expect_subhash_of (foo => 1) }
+assume_yaft_dump q (dumps expectation `expect_subhash_of`)
+	=> got { expectation (foo => 1) }
 	=> expect => <<'END_OF_EXPECTED'
 expect_subhash_of (
   'foo',

@@ -5,14 +5,16 @@ use warnings;
 
 use Test::Load::Helper;
 
+testing_expectation { &expect_superbag_of };
+
 assume_test_yaft_exports expect_superbag_of
 	=> by_default => 1
 	=> on_demand  => 1
 	=> by_tag     => [qw [all default expectations]]
 	;
 
-assume_yaft_dump q (Dumper should produce expect_superbag_of (1, 2))
-	=> got { expect_superbag_of (1, 2) }
+assume_yaft_dump q (dumps expectation `expect_superbag_of`)
+	=> got { expectation (1, 2) }
 	=> expect => <<'END_OF_EXPECTED'
 expect_superbag_of (
   1,

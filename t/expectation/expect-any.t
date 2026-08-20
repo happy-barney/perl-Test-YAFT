@@ -5,14 +5,16 @@ use warnings;
 
 use Test::Load::Helper;
 
+testing_expectation { &expect_any };
+
 assume_test_yaft_exports expect_any
 	=> by_default => 1
 	=> on_demand  => 1
 	=> by_tag     => [qw [all default expectations]]
 	;
 
-assume_yaft_dump q (Dumper should produce expect_any (1, 2))
-	=> got { expect_any (1, 2) }
+assume_yaft_dump q (dumps expectation `expect_any`)
+	=> got { expectation (1, 2) }
 	=> expect => <<'END_OF_EXPECTED'
 expect_any (
   1,

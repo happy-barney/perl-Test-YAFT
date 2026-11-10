@@ -133,7 +133,8 @@ package Test::YAFT {
 	sub plan ($;$)                      :Util;
 	sub skip                            :Util(\&Test::More::skip);
 	sub subtest                         :Util;
-	sub test_deep_cmp                   :Foundation;
+	sub test_deep_cmp                   :Foundation(\&_create_expectation_class);
+	sub test_yaft_cmp                   :Foundation(\&_create_expectation_class);
 	sub test_frame (&)                  :Foundation;
 	sub there                           :Assumption(\&_test_yaft_assumption);
 	sub throws (&)                      :Util(Test::YAFT::Argument::Throws::);
@@ -168,6 +169,42 @@ package Test::YAFT {
 			value    => $args->{got},
 			error    => undef,
 		};
+	}
+
+	sub _create_expectation_class {
+		my (%methods) = @_;
+
+		state $serial = 0;
+		my $prefix = q (Test::Deep::Cmp::__ANON__::);
+
+		my $class = $prefix . ++$serial;
+		my $isa = delete $methods{isa} // q (Test::YAFT::Cmp);
+
+		if (exists $methods{prototype}) {
+			my $prototype = delete $methods{prototype};
+			$methods{YAFT_PROTOTYPE} = sub () { $prototype };
+		}
+
+		{
+			my @isa = Ref::Util::is_arrayref ($isa) ? @$isa : ($isa);
+			eval qq (require $_) for @isa;
+
+			no strict q (refs);
+			@{ qq ($class\::ISA) } = @isa;
+		}
+
+		Sub::Install::install_sub ({as => $_, code => $methods{$_}, into => $class})
+			for keys %methods
+			;
+
+		return $class;
+	}
+
+	sub _effective_caller {
+		# TODO: explanation why -2?
+		# TODO: integration tests
+		# +1 for "myself"
+		caller ($Test::Builder::Level - 2 + 1);
 	}
 
 	sub _resolve_argument {
@@ -395,30 +432,6 @@ package Test::YAFT {
 		test_frame {
 			Test::More::subtest $title, $code;
 		};
-	}
-
-	sub test_deep_cmp {
-		my (%methods) = @_;
-
-		state $serial = 0;
-		my $prefix = q (Test::Deep::Cmp::__ANON__::);
-
-		my $class = $prefix . ++$serial;
-		my $isa = delete $methods{isa} // q (Test::YAFT::Cmp);
-
-		{
-			my @isa = Ref::Util::is_arrayref ($isa) ? @$isa : ($isa);
-			eval qq (require $_) for @isa;
-
-			no strict q (refs);
-			@{ qq ($class\::ISA) } = @isa;
-		}
-
-		Sub::Install::install_sub ({ into => $class, as => $_, code => $methods{$_} })
-			for keys %methods
-			;
-
-		return $class;
 	}
 
 	sub test_frame (&) {

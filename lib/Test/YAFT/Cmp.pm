@@ -76,6 +76,10 @@ package Test::YAFT::Cmp {
 		Test::Deep::descend ($got, $self->_val);
 	}
 
+	sub expect {
+		return shift->new (@_);
+	}
+
 	sub init {
 		my ($self, $val) = @_;
 
@@ -132,9 +136,17 @@ Test::YAFT::Test::Deep::Cmp - Intermediate class for single param comparators
 Most of C<Test::Deep> comparators uses only single expected value so
 little bit of abstraction saves few lines of code.
 
-=head2 Constructor
+=head2 Constructors
 
-	Comparator->new ('Foo')
+=head3 new
+
+	Comparator::->new (q (Foo))
+
+=head3 expect
+
+	expect Comparator:: (q (Foo))
+
+Alternative name of constructor intended for better readability of tests.
 
 =head2 Methods
 

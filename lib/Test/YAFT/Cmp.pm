@@ -106,6 +106,27 @@ package Test::YAFT::Cmp {
 		$self->_render_value ($self->_val);
 	}
 
+	sub yaft_dump {
+		my ($self, $dumper, $name) = @_;
+
+		$dumper->_dump_class ($self, $name, {
+			builder => $self->yaft_dump_builder ($dumper),
+			args    => $self->yaft_dump_args ($dumper),
+		})
+	}
+
+	sub yaft_dump_args {
+		\ &Test::YAFT::Dumper::test_yaft_single_argument
+	}
+
+	sub yaft_dump_builder {
+		my ($self) = @_;
+
+		my $class = Scalar::Util::blessed ($self);
+
+		return qq (expect ${class}::),
+	}
+
 	1;
 };
 

@@ -49,22 +49,14 @@ package Test::YAFT::Cmp {
 		$builder->($expectation);
 	}
 
-	sub init {
-		my ($self, $val) = @_;
-
-		$self->{val} = $val
-			if @_ > 1
-			;
-	}
-
-	sub _val {
-		$_[0]->{val};
-	}
-
 	sub _render_value {
 		my ($self, $value) = @_;
 
 		Test::Deep::render_val ($value);
+	}
+
+	sub _val {
+		$_[0]->{val};
 	}
 
 	sub complementary {
@@ -82,6 +74,14 @@ package Test::YAFT::Cmp {
 		my ($self, $got) = @_;
 
 		Test::Deep::descend ($got, $self->_val);
+	}
+
+	sub init {
+		my ($self, $val) = @_;
+
+		$self->{val} = $val
+			if @_ > 1
+			;
 	}
 
 	sub is_complement {

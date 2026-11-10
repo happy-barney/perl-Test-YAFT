@@ -28,6 +28,18 @@ package Test::YAFT {
 	use Test::YAFT::Cmp::Complement;
 	use Test::YAFT::Dumper;
 
+	use constant EXPECTATION_WITH_CODE_ARGUMENT   => q (Test::YAFT::Cmp::Code_Argument);
+	use constant EXPECTATION_WITH_LIST_ARGUMENTS  => q (Test::YAFT::Cmp::List_Arguments);
+	use constant EXPECTATION_WITH_NO_ARGUMENTS    => q (Test::YAFT::Cmp::No_Arguments);
+	use constant EXPECTATION_WITH_SINGLE_ARGUMENT => q (Test::YAFT::Cmp::Single_Argument);
+	use constant EXPECTATION_WITH_TWO_ARGUMENTS   => q (Test::YAFT::Cmp::Two_Arguments);
+
+	use constant CODE_ARGUMENT_PROTOTYPE   => q (&);
+	use constant NO_ARGUMENTS_PROTOTYPE    => q ();
+	use constant NO_PROTOTYPE              => undef;
+	use constant SINGLE_ARGUMENT_PROTOTYPE => q ($);
+	use constant TWO_ARGUMENTS_PROTOTYPE   => q ($$);
+
 	# v5.14 forward prototype declaration to prevent warnings from attributes
 	sub act (&;@);
 	sub arrange (&;@);

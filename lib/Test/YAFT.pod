@@ -1155,11 +1155,15 @@ Re-exported from L<Test::Deep/eq_deeply>.
 
 =head2 test_deep_cmp
 
-Creates an anonymous L<Test::YAFT> comparator class. Returns the
-created class name.
+=head2 test_yaft_cmp
+
+Creates an anonymous L<Test::YAFT> expectation class.
+Returns the created class name.
+
+	use Test::YAFT qw (:foundation);
 
 	sub expect_foo {
-		state $class = test_deep_cmp (
+		state $class = test_yaft_cmp (
 			isa       => ...,
 			descend   => ...,
 			renderGot => ...,

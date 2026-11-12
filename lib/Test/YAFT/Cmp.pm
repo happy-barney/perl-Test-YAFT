@@ -76,6 +76,12 @@ package Test::YAFT::Cmp {
 		Test::Deep::descend ($got, $self->_val);
 	}
 
+	sub descend_shallow {
+		my ($self, $got) = @_;
+
+		Test::Deep::descend ($got, $self->_val);
+	}
+
 	sub expect {
 		return shift->new (@_);
 	}
@@ -104,6 +110,12 @@ package Test::YAFT::Cmp {
 		my ($self) = @_;
 
 		$self->_render_value ($self->_val);
+	}
+
+	sub shallow {
+		my ($self, $expectation) = @_;
+
+		return Test::YAFT::expect_shallow ($expectation);
 	}
 
 	sub yaft_dump {

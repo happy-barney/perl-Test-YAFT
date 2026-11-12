@@ -226,6 +226,13 @@ package Test::YAFT {
 		return $argument;
 	}
 
+	sub _resolve_assumption_arguments {
+		my ($args) = @_;
+
+		_resolve_argument $args->{override};
+		_resolve_argument $args->{arrange};
+	}
+
 	sub _run_act {
 		my $singleton = deduce ($SINGLETON_ACT)->context;
 
@@ -279,8 +286,7 @@ package Test::YAFT {
 
 		my ($ok, $stack, $got, $expect);
 		test_frame {
-			_resolve_argument $args{override};
-			_resolve_argument $args{arrange};
+			_resolve_assumption_arguments \ %args;
 
 			my $result = _build_got (\ %args);
 

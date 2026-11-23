@@ -1136,6 +1136,140 @@ and tools. They are B<not> exported by default.
 
 Re-exported from L<Test::Deep/cmp_details>.
 
+=head2 declare_expectation
+
+	use Test::YAFT qw (declare_expectation);
+
+	BEGIN {
+		declare_expectation expect_uuid
+			=> isa       => Test::YAFT::EXPECTATION_CLASS_WITH_NO_ARGUMENTS
+			=> descend   => sub {
+				my ($self, $got) = @_;
+				$got =~ m (^ [0-9a-f]{8} (?:- [0-9a-f]{4}){3} - [0-9a-f]{12} $)ix;
+			}
+			=> renderExp => sub { q (UUID) }
+			;
+	}
+
+Creates a custom expectation function and installs it in the caller's
+namespace. The function name is the first argument; the fat comma C<=E<gt>>
+auto-quotes a bare word, so no string delimiters are needed.
+
+The installed function, when called, returns a new comparator instance
+suitable as the C<expect> or C<throws> value in any assumption.
+
+All parameters except C<prototype> are forwarded to L</test_deep_cmp>.
+
+=head3 Return value
+
+Returns the expectation name, allowing direct use in C<@EXPORT> or
+C<@EXPORT_OK> initialization:
+
+	package My::Expectation::Library;
+
+	our @EXPORT = (
+		declare_expectation (expect_magic
+			=> ...
+		),
+		declare_expectation (expect_uuid
+			=> ...
+		),
+	);
+
+=head3 Compile-time visibility
+
+L</declare_expectation> is invoked at runtime, so if you want to use the
+installed function without parentheses in the same file where it is
+defined, wrap the call in a C<BEGIN> block:
+
+	BEGIN {
+		declare_expectation expect_uuid => ...;
+	}
+
+	it q (should have a valid id)
+		=> got    => $record->id
+		=> expect => expect_uuid      # bare word, no parens needed
+		;
+
+=head3 prototype parameter
+
+	declare_expectation expect_uuid
+		=> prototype => Test::YAFT::NO_ARGUMENTS_PROTOTYPE
+		=> ...
+		;
+
+Perl prototype to set on the installed function. When omitted, the
+prototype is derived from the base class C<YAFT_PROTOTYPE> constant.
+When neither is defined, no prototype is set.
+
+Predefined prototype values: L</Prototype constants>.
+
+=head3 Prototype constants
+
+Standard prototype strings for the C<prototype> parameter, and for
+defining C<YAFT_PROTOTYPE> in persistent comparator classes:
+
+	package My::Cmp {
+		use constant YAFT_PROTOTYPE => Test::YAFT::NO_ARGUMENTS_PROTOTYPE;
+		...
+	}
+
+=over
+
+=item CODE_ARGUMENT_PROTOTYPE
+
+Prototype C<(&)>: the expectation accepts a code reference.
+
+=item NO_ARGUMENTS_PROTOTYPE
+
+Prototype C<()>: the expectation takes no arguments.
+
+=item NO_PROTOTYPE
+
+Disables prototype on the installed function even when the base class
+defines C<YAFT_PROTOTYPE>.
+
+=item SINGLE_ARGUMENT_PROTOTYPE
+
+Prototype C<($)>: the expectation accepts one scalar argument.
+
+=item TWO_ARGUMENTS_PROTOTYPE
+
+Prototype C<($$)>: the expectation accepts two scalar arguments.
+
+=back
+
+=head3 Expectation class constants
+
+Class names constants for use with the C<isa> parameter.
+
+    declare_expectation expect_something
+        => isa => Test::YAFT::SINGLE_ARGUMENT_PROTOTYPE
+
+=over
+
+=item EXPECTATION_CLASS_WITH_CODE_ARGUMENT
+
+See L<Test::YAFT::Cmp::Code_Argument>.
+
+=item EXPECTATION_CLASS_WITH_LIST_ARGUMENTS
+
+See L<Test::YAFT::Cmp::List_Arguments>.
+
+=item EXPECTATION_CLASS_WITH_NO_ARGUMENTS
+
+See L<Test::YAFT::Cmp::No_Arguments>.
+
+=item EXPECTATION_CLASS_WITH_SINGLE_ARGUMENT
+
+See L<Test::YAFT::Cmp::Single_Argument>.
+
+=item EXPECTATION_CLASS_WITH_TWO_ARGUMENTS
+
+See L<Test::YAFT::Cmp::Two_Arguments>.
+
+=back
+
 =head2 deep_diag
 
 	use Test::YAFT qw (deep_diag);

@@ -153,6 +153,7 @@ my @files = (
     't/expectation/test-deep-superhashof.t',
     't/expectation/test-deep-supersetof.t',
     't/expectation/test-deep-useclass.t',
+    't/foundation/declare-expectation.t',
     't/foundation/deep-diag.t',
     't/foundation/eq-deeply.t',
     't/foundation/test-deep-cmp.t',

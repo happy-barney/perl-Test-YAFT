@@ -116,7 +116,7 @@ sub assume_test_yaft_exports {
 sub assume_yaft_dump {
 	my ($message, @args) = @_;
 
-	my %args = Test::YAFT::_test_yaft_assumption_args (@args);
+	my %args = %{ Test::YAFT::_test_yaft_assumption_args (@args)->args };
 
 	my $result = Test::YAFT::_build_got (\ %args);
 	my $value = $result->{value};

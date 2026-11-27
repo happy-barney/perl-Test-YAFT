@@ -23,6 +23,7 @@ package Test::YAFT {
 	use Test::YAFT::Argument;
 	use Test::YAFT::Argument::Arrange;
 	use Test::YAFT::Argument::Got;
+	use Test::YAFT::Arguments;
 	use Test::YAFT::Attributes;
 	use Test::YAFT::Cmp;
 	use Test::YAFT::Cmp::Complement;
@@ -199,7 +200,7 @@ package Test::YAFT {
 	sub _test_yaft_assumption {
 		my ($title, @args) = @_;
 
-		my %args = _test_yaft_assumption_args @args;
+		my %args = %{ _test_yaft_assumption_args (@args)->args };
 
 		my $guard = Sub::Override::->new (
 			q (Data::Dumper::Dumper) => \ &Test::YAFT::Dumper::Dumper,
@@ -253,34 +254,7 @@ package Test::YAFT {
 	}
 
 	sub _test_yaft_assumption_args {
-		my %args;
-
-		while (@_) {
-			my $key = shift;
-
-			if (Scalar::Util::blessed ($key)) {
-				$key->set_argument (\ %args), next
-					if $key->isa (Test::YAFT::Argument::)
-					;
-
-				die qq (Ref ${\ ref $_[0] } not recognized);
-			}
-
-			my $value = shift;
-
-			if (my ($property) = $key =~ m (^ with [_] (.*) $)x) {
-				unshift @_, arrange { $property => $value };
-				next;
-			}
-
-			# TODO: what should be good syntax here ?
-			#push @{ $args{arrange} //= [] }, Test::YAFT::Arrange::->new (sub { $value }) and next
-			#	if $key eq q (arrange);
-
-			$args{$key} = $value;
-		}
-
-		return %args;
+		return Test::YAFT::Arguments::->new (@_);
 	}
 
 	sub act (&;@) {

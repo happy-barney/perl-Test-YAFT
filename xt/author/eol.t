@@ -30,6 +30,7 @@ my @files = (
     'lib/Test/YAFT/Cmp/Two_Arguments.pm',
     'lib/Test/YAFT/Dumper.pm',
     'lib/Test/YAFT/Expect.pm',
+    'lib/Test/YAFT/Expect/Blessed.pm',
     'lib/Test/YAFT/Introduction.pod',
     'lib/Test/YAFT/Test/Deep.pod',
     'lib/Test/YAFT/Test/Exception.pod',
